@@ -7,6 +7,7 @@ import { Alert, ReceiptRow } from "@/components/ui";
 import { useToast } from "@/components/Toast";
 import { clearReceipts, listReceipts } from "@/lib/receipts";
 import type { LocalReceipt } from "@/lib/types";
+import { Stagger, StaggerItem } from "@/components/motion";
 
 export default function ActivityPage() {
   const toast = useToast();
@@ -25,7 +26,7 @@ export default function ActivityPage() {
   }
 
   return (
-    <div className="fade-up">
+    <div>
       <div className="page-head">
         <span className="eyebrow">Activity</span>
         <h1>Transfer receipts</h1>
@@ -66,9 +67,11 @@ export default function ActivityPage() {
               </button>
             )}
           </div>
-          <div className="stack">
-            {receipts.map((r) => <ReceiptRow key={r.id} receipt={r} />)}
-          </div>
+          <Stagger className="stack" delay={0.05}>
+            {receipts.map((r) => (
+              <StaggerItem key={r.id}><ReceiptRow receipt={r} /></StaggerItem>
+            ))}
+          </Stagger>
         </>
       )}
     </div>

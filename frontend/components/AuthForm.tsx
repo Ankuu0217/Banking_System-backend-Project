@@ -7,6 +7,8 @@ import { ArrowRight, Eye, EyeOff, Landmark } from "lucide-react";
 import { ApiError, api } from "@/lib/api";
 import { Alert } from "./ui";
 import { useToast } from "./Toast";
+import { AnimatePresence, motion } from "motion/react";
+import { EASE } from "./motion";
 
 const EMAIL_RE = /^\w+([.-]?\w+)*@\w+([.-]?\w+)*(\.\w{2,3})+$/; // mirrors backend user model
 
@@ -69,7 +71,7 @@ export function AuthForm({
   }
 
   return (
-    <form onSubmit={onSubmit} noValidate>
+    <form onSubmit={onSubmit} noValidate className={Object.keys(fieldErrors).length || serverError ? "shake" : undefined} key={JSON.stringify(fieldErrors) + (serverError ?? "")}>
       {serverError ? (
         <div aria-live="assertive">
           <Alert kind="error">{serverError}</Alert>
@@ -136,7 +138,11 @@ export function AuthForm({
             onClick={() => setShowPassword((s) => !s)}
             aria-label={showPassword ? "Hide password" : "Show password"}
           >
-            {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+            <AnimatePresence mode="wait" initial={false}>
+              <motion.span key={showPassword ? "off" : "on"} initial={{ opacity: 0, rotate: -50, scale: 0.6 }} animate={{ opacity: 1, rotate: 0, scale: 1 }} exit={{ opacity: 0, rotate: 50, scale: 0.6 }} transition={{ duration: 0.22, ease: EASE }} style={{ display: "inline-flex" }}>
+                {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+              </motion.span>
+            </AnimatePresence>
           </button>
         </div>
         {fieldErrors.password ? (

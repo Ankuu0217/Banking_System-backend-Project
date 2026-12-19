@@ -5,6 +5,8 @@ import { AlertTriangle, Check, Copy, Info, Landmark, ShieldCheck, Sparkles } fro
 import { formatDateTime, formatINR, shortId } from "@/lib/format";
 import type { LocalReceipt } from "@/lib/types";
 import { useToast } from "./Toast";
+import { AnimatePresence, motion } from "motion/react";
+import { EASE } from "./motion";
 
 export function Logo() {
   return (
@@ -37,7 +39,18 @@ export function CopyButton({ value, label }: { value: string; label: string }) {
         }
       }}
     >
-      {copied ? <Check size={15} color="var(--color-ink)" /> : <Copy size={15} />}
+      <AnimatePresence mode="wait" initial={false}>
+        <motion.span
+          key={copied ? "check" : "copy"}
+          initial={{ opacity: 0, rotate: -50, scale: 0.6 }}
+          animate={{ opacity: 1, rotate: 0, scale: 1 }}
+          exit={{ opacity: 0, rotate: 50, scale: 0.6 }}
+          transition={{ duration: 0.22, ease: EASE }}
+          style={{ display: "inline-flex" }}
+        >
+          {copied ? <Check size={15} color="#2e7d32" /> : <Copy size={15} />}
+        </motion.span>
+      </AnimatePresence>
     </button>
   );
 }

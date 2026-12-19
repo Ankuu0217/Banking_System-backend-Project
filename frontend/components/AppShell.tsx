@@ -16,6 +16,9 @@ import {
 import { api } from "@/lib/api";
 import type { SessionUser } from "@/lib/types";
 import { Logo } from "./ui";
+import { motion } from "motion/react";
+import { SPRING } from "./motion";
+import { ThemeToggle } from "./theme";
 import { useToast } from "./Toast";
 
 const NAV = [
@@ -67,12 +70,19 @@ export function AppShell({ user, children }: { user: SessionUser; children: Reac
         <nav aria-label="Primary">
           {NAV.map(({ href, label, icon: Icon }) => (
             <Link key={href} href={href} className={`nav-link${pathname === href ? " active" : ""}`} aria-current={pathname === href ? "page" : undefined}>
+              {pathname === href ? (
+                <motion.span layoutId="nav-pill" className="nav-pill" transition={SPRING} />
+              ) : null}
               <Icon size={18} />
-              {label}
+              <span>{label}</span>
             </Link>
           ))}
         </nav>
         <div className="sidebar-foot">
+          <div className="row-between" style={{ padding: "0 10px 10px" }}>
+            <span className="small dim">Appearance</span>
+            <ThemeToggle />
+          </div>
           <div className="user-chip">
             <span className="avatar" aria-hidden="true">{initials || "A"}</span>
             <span className="who">
@@ -92,9 +102,12 @@ export function AppShell({ user, children }: { user: SessionUser; children: Reac
               Aura&nbsp;Bank
             </span>
           </Link>
-          <button type="button" className="btn btn-ghost btn-sm" onClick={logout} disabled={loggingOut}>
-            <LogOut size={15} /> {loggingOut ? "…" : "Log out"}
-          </button>
+          <span style={{ display: "inline-flex", gap: "0.5rem", alignItems: "center" }}>
+            <ThemeToggle />
+            <button type="button" className="btn btn-ghost btn-sm" onClick={logout} disabled={loggingOut}>
+              <LogOut size={15} /> {loggingOut ? "…" : "Log out"}
+            </button>
+          </span>
         </header>
         <main className="main">{children}</main>
       </div>
@@ -102,8 +115,11 @@ export function AppShell({ user, children }: { user: SessionUser; children: Reac
       <nav className="mobile-nav" aria-label="Primary">
         {NAV.map(({ href, label, icon: Icon }) => (
           <Link key={href} href={href} className={pathname === href ? "active" : ""} aria-current={pathname === href ? "page" : undefined}>
+            {pathname === href ? (
+              <motion.span layoutId="mobile-nav-pill" className="nav-pill" transition={SPRING} />
+            ) : null}
             <Icon size={20} />
-            {label.replace("System funds", "System")}
+            <span>{label.replace("System funds", "System")}</span>
           </Link>
         ))}
       </nav>

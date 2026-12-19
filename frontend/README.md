@@ -6,7 +6,7 @@ A polished, premium-fintech frontend for the
 endpoint — see [API_MAPPING.md](./API_MAPPING.md) for the full table.
 
 **Stack:** Next.js (App Router) · TypeScript · hand-rolled CSS design system ·
-lucide-react icons. No UI kit, no fake data.
+Motion (motion.dev) for animation · lucide-react icons. No UI kit, no fake data.
 
 **Repository layout:** this frontend lives in the `frontend/` folder of the
 [Banking_System-backend-Project](https://github.com/Ankuu0217/Banking_System-backend-Project)
@@ -45,6 +45,45 @@ identities or claims):
   account/metric accents and a dark total-balance panel with a subtle glow.
   Responsive at the guide's breakpoint families; `prefers-reduced-motion`
   is respected.
+
+## Dark & light mode
+
+- **Light** is the DESIGN.md palette above. **Dark** turns the near-black
+  chapters into the canvas (`#111111`), charcoal panels (`#1e1d1c` /
+  `#272625`), warm off-white text, white 8% hairlines and stronger
+  liquid-light glow; pastel proof/alert cards keep ink text so contrast
+  stays AA in both themes.
+- **Controls:** an animated sun/moon toggle in the landing nav, auth pages,
+  sidebar and mobile top bar, plus a Light / Dark / System appearance
+  selector (sliding thumb) in Settings.
+- **Persistence:** the choice is stored in `localStorage` under
+  `aura-theme` (default: follow the operating system). An inline
+  pre-paint script resolves the theme before first paint — no flash of the
+  wrong theme — and switching cross-fades colours over ~300ms.
+  `meta theme-color` follows the active theme.
+
+## Motion design
+
+One timing voice everywhere, centralised in `components/motion.tsx`
+(easing `cubic-bezier(0.23, 1, 0.32, 1)`, 0.2s control feedback, 0.5s
+scene movement, restrained springs for layout; transform/opacity only):
+
+- **Landing:** staggered hero entrance, drifting liquid light, floating
+  doodle and notification cards, scroll-revealed proof mosaic / capability
+  deck / FAQ, breathing glow on the closing word.
+- **App:** route fade-rise transitions, sliding sidebar and mobile-nav
+  active indicators, staggered dashboard/accounts/activity entrances,
+  animated INR balance count-ups (settle exactly on the ledger value),
+  show/hide balance blur morph, hover lift and press feedback.
+- **Transfer:** directional step transitions (form → review → pending →
+  success), an animated source→destination flow line, sequential
+  DEBIT/CREDIT ledger steps while settling, draw-on success check with a
+  soft pastel ring, and a gentle shake on validation errors.
+- **Everywhere:** spring toasts, icon morphs (copy→check, eye, sun/moon,
+  regenerate spin), themed skeleton shimmer.
+- **Reduced motion:** `MotionConfig reducedMotion="user"` plus CSS guards —
+  with `prefers-reduced-motion`, animations collapse and all content and
+  balances are shown immediately; nothing is ever hidden waiting for motion.
 
 ## Quick start
 

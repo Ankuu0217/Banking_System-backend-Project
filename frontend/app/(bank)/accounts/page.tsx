@@ -6,6 +6,7 @@ import { AccountCard } from "@/components/AccountCard";
 import { Alert, RouteMissingNote, SkeletonCard } from "@/components/ui";
 import { useToast } from "@/components/Toast";
 import { useAccounts } from "@/lib/useAccounts";
+import { AnimatePresence, motion } from "motion/react";
 
 export default function AccountsPage() {
   const toast = useToast();
@@ -29,7 +30,7 @@ export default function AccountsPage() {
   }
 
   return (
-    <div className="fade-up">
+    <div>
       <div className="page-head">
         <span className="eyebrow">Accounts</span>
         <h1>Your INR accounts</h1>
@@ -58,7 +59,7 @@ export default function AccountsPage() {
         </span>
         <span style={{ display: "inline-flex", gap: "0.6rem", flexWrap: "wrap" }}>
           <button type="button" className="btn btn-ghost btn-sm" onClick={() => void refresh()}>
-            <RefreshCw size={15} /> Refresh
+            <RefreshCw size={15} className={loading || balanceLoading ? "spin-icon" : undefined} /> Refresh
           </button>
           <button type="button" className="btn btn-primary btn-sm" onClick={onCreate} disabled={creating}>
             {creating ? <span className="spinner" aria-hidden="true" /> : <Plus size={15} />}
@@ -80,7 +81,8 @@ export default function AccountsPage() {
           </button>
         </div>
       ) : (
-        <div className="grid-2">
+        <motion.div layout className="grid-2">
+          <AnimatePresence>
           {accounts.map((account) => (
             <AccountCard
               key={account._id}
@@ -90,7 +92,8 @@ export default function AccountsPage() {
               onRefreshBalance={() => void refreshBalances([account])}
             />
           ))}
-        </div>
+          </AnimatePresence>
+        </motion.div>
       )}
     </div>
   );

@@ -2,9 +2,11 @@
 
 import { useState } from "react";
 import { Eye, EyeOff, RefreshCw, Wallet } from "lucide-react";
-import { formatDate, formatINR, shortId } from "@/lib/format";
+import { formatDate, shortId } from "@/lib/format";
 import type { BankAccount } from "@/lib/types";
 import { CopyButton } from "./ui";
+import { motion } from "motion/react";
+import { BalanceMorph, CountUpINR, EASE } from "./motion";
 
 export function AccountCard({
   account,
@@ -20,7 +22,7 @@ export function AccountCard({
   const [visible, setVisible] = useState(true);
 
   return (
-    <article className="card account-card card-hover">
+    <motion.article layout initial={{ opacity: 0, y: 18, scale: 0.98 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, scale: 0.96 }} transition={{ duration: 0.5, ease: EASE }} whileHover={{ y: -3 }} whileTap={{ scale: 0.995 }} className="card account-card card-hover">
       <div className="row-between">
         <span style={{ display: "inline-flex", alignItems: "center", gap: "0.55rem", fontWeight: 500 }}>
           <span className="feature-icon" style={{ width: 36, height: 36, borderRadius: 10 }}>
@@ -42,10 +44,10 @@ export function AccountCard({
               <span className="skeleton" style={{ display: "inline-block", width: 140, height: 30 }} />
             ) : balance === null || balance === undefined ? (
               <span className="dim" style={{ fontSize: "1.05rem", fontWeight: 400 }}>Unavailable</span>
-            ) : visible ? (
-              formatINR(balance)
             ) : (
-              "₹ ••••••"
+              <BalanceMorph visible={visible} mask="₹ ••••••">
+                <CountUpINR value={balance} />
+              </BalanceMorph>
             )}
           </div>
         </div>
@@ -84,6 +86,6 @@ export function AccountCard({
       <p className="small faint" style={{ margin: "0.55rem 0 0" }}>
         Share this ID to receive transfers into this account.
       </p>
-    </article>
+    </motion.article>
   );
 }

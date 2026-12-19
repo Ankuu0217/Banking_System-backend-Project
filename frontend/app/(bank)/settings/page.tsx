@@ -1,10 +1,12 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { PlugZap, RefreshCw, Server, UserRound } from "lucide-react";
+import { Palette, PlugZap, RefreshCw, Server, UserRound } from "lucide-react";
 import { Alert } from "@/components/ui";
 import { api } from "@/lib/api";
 import type { SessionUser } from "@/lib/types";
+import { AppearanceSelector } from "@/components/theme";
+import { FadeRise } from "@/components/motion";
 
 const MAPPING: Array<[string, string, string]> = [
   ["Register", "POST /api/auth/register", "Wired"],
@@ -40,7 +42,7 @@ export default function SettingsPage() {
   }, []);
 
   return (
-    <div className="fade-up">
+    <div>
       <div className="page-head">
         <span className="eyebrow">Settings</span>
         <h1>Profile &amp; connection</h1>
@@ -81,7 +83,7 @@ export default function SettingsPage() {
                   {health.reachable ? "Reachable" : "Unreachable"}
                 </span>
                 <button type="button" className="btn btn-ghost btn-sm" onClick={checkHealth} disabled={checking}>
-                  <RefreshCw size={14} /> {checking ? "Checking…" : "Re-check"}
+                  <RefreshCw size={14} className={checking ? "spin-icon" : undefined} /> {checking ? "Checking…" : "Re-check"}
                 </button>
               </div>
               <dl style={{ margin: "0.6rem 0 0" }}>
@@ -101,6 +103,19 @@ export default function SettingsPage() {
           )}
         </section>
       </div>
+
+      <FadeRise delay={0.1}>
+      <section className="card" style={{ marginTop: "1rem" }}>
+        <h2 style={{ margin: "0 0 0.4rem", fontSize: "1.1rem", display: "flex", gap: "0.55rem", alignItems: "center" }}>
+          <Palette size={19} color="var(--color-ink)" /> Appearance
+        </h2>
+        <p className="dim small" style={{ marginTop: 0 }}>
+          Choose light, dark, or follow your system. Your choice is saved on this device
+          and applied before the page paints, so there is no flash of the wrong theme.
+        </p>
+        <AppearanceSelector />
+      </section>
+      </FadeRise>
 
       <section className="card" style={{ marginTop: "1rem" }}>
         <h2 style={{ margin: "0 0 0.4rem", fontSize: "1.1rem" }}>API mapping summary</h2>

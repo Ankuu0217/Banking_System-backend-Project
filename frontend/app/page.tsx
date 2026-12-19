@@ -18,6 +18,8 @@ import {
 } from "lucide-react";
 import { Logo } from "@/components/ui";
 import { getToken } from "@/lib/server";
+import { FadeRise, Reveal, Stagger, StaggerItem } from "@/components/motion";
+import { ThemeToggle } from "@/components/theme";
 
 /* Landing rebuilt to the supplied DESIGN.md recipes:
    centered promise → liquid-light product stage → pastel proof mosaic →
@@ -27,7 +29,7 @@ import { getToken } from "@/lib/server";
 function Doodle() {
   /* Original pencil-style sketch: a person riding a coin toward a ledger. */
   return (
-    <svg viewBox="0 0 240 200" fill="none" stroke="#111111" strokeWidth="2"
+    <svg viewBox="0 0 240 200" fill="none" stroke="currentColor" strokeWidth="2"
       strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="hero-doodle">
       {/* coin rocket body */}
       <path d="M38 158 C70 132 128 104 178 66 C196 52 210 38 214 26 C202 30 186 42 168 58 C118 102 72 136 44 166 C38 162 36 162 38 158 Z" />
@@ -149,6 +151,7 @@ export default async function LandingPage() {
             <a href="#theater">Product</a>
             <a href="#capabilities">Capabilities</a>
             <a href="#faq">FAQ</a>
+            <ThemeToggle />
             {loggedIn ? (
               <Link href="/dashboard" className="btn btn-primary">
                 Open dashboard <ArrowRight size={15} />
@@ -165,27 +168,33 @@ export default async function LandingPage() {
         </header>
 
         <section className="hero">
+          <FadeRise delay={0}>
           <a className="announce-chip" href="#capabilities">
             <span className="tag">New</span>{" "}
             Double-entry ledger, now with a face
             <ArrowUpRight size={13} aria-hidden="true" />
           </a>
-          <h1 className="fade-up">
+          </FadeRise>
+          <FadeRise delay={0.08}>
+          <h1>
             Banking that keeps <em>perfect</em> books.
           </h1>
-          <p className="lede fade-up" style={{ animationDelay: "0.08s" }}>
+          </FadeRise>
+          <FadeRise delay={0.16}>
+          <p className="lede">
             Open an INR account in seconds and move money with transfers your
             ledger can prove — every rupee, accounted for twice.
           </p>
-          <div className="fade-up" style={{ animationDelay: "0.16s" }}>
+          </FadeRise>
+          <FadeRise delay={0.24}>
             <EmailForm loggedIn={loggedIn} />
             <TrustRow />
-          </div>
+          </FadeRise>
 
           <div className="hero-stage">
             <LiquidLight />
             <Doodle />
-            <div className="product-frame fade-up" style={{ animationDelay: "0.2s" }}>
+            <FadeRise delay={0.34} y={28}><div className="product-frame">
               <div className="product-panel">
                 <div className="product-topbar">
                   <span className="dot" /><span className="dot" /><span className="dot" />
@@ -204,7 +213,7 @@ export default async function LandingPage() {
                     <div className="product-balance">₹50,000.00</div>
                     <div className="small dim">Across 2 accounts · computed from the ledger, never stored</div>
                     <div className="product-accounts">
-                      <div className="product-account" style={{ background: "linear-gradient(160deg,#fff 55%,var(--color-lemon))" }}>
+                      <div className="product-account" style={{ background: "linear-gradient(160deg,var(--color-white) 55%,var(--color-lemon))" }}>
                         <div className="row-between">
                           <strong style={{ fontWeight: 500 }}>INR account</strong>
                           <span className="badge badge-active">Active</span>
@@ -212,7 +221,7 @@ export default async function LandingPage() {
                         <div className="amt" style={{ marginTop: 12 }}>₹45,000.00</div>
                         <div className="small faint">Balance from ledger</div>
                       </div>
-                      <div className="product-account" style={{ background: "linear-gradient(160deg,#fff 55%,var(--color-mint))" }}>
+                      <div className="product-account" style={{ background: "linear-gradient(160deg,var(--color-white) 55%,var(--color-mint))" }}>
                         <div className="row-between">
                           <strong style={{ fontWeight: 500 }}>INR account</strong>
                           <span className="badge badge-active">Active</span>
@@ -225,6 +234,7 @@ export default async function LandingPage() {
                 </div>
               </div>
             </div>
+            </FadeRise>
             <div className="notify-card notify-a" aria-hidden="true">
               <span className="notify-icon" style={{ background: "var(--color-mint)" }}><Check size={17} /></span>
               <div>
@@ -250,7 +260,7 @@ export default async function LandingPage() {
       {/* ── Pastel proof mosaic ─────────────────────────────────────── */}
       <section className="chapter porcelain" id="proof" aria-labelledby="proof-heading">
         <div className="wide">
-          <div className="chapter-head">
+          <Reveal><div className="chapter-head">
             <span className="eyebrow">Proof, not promises</span>
             <h2 className="chapter-title" id="proof-heading">
               Real mechanics. <em>Real</em> numbers.
@@ -259,83 +269,83 @@ export default async function LandingPage() {
               Every figure below comes straight from how the backend actually
               works — no invented customers, no borrowed logos.
             </p>
-          </div>
+          </div></Reveal>
           <svg className="proof-arrow" width="72" height="44" viewBox="0 0 72 44" fill="none"
-            stroke="#111111" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+            stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
             <path d="M6 6 C24 26 44 34 62 34 M62 34 l-12 -2 M62 34 l-4 -11" />
           </svg>
-          <div className="proof-mosaic">
-            <article className="metric-tile lemon">
+          <Stagger className="proof-mosaic" inView>
+            <StaggerItem className="metric-tile lemon">
               <div>
                 <div className="metric">2×</div>
                 <p className="metric-desc">ledger entries written for every single transfer</p>
               </div>
               <span className="metric-foot">Double-entry</span>
-            </article>
-            <article className="metric-tile mint">
+            </StaggerItem>
+            <StaggerItem className="metric-tile mint">
               <div>
                 <div className="metric">0</div>
                 <p className="metric-desc">duplicate charges when a transfer is retried</p>
               </div>
               <span className="metric-foot">Idempotency keys</span>
-            </article>
-            <article className="proof-wide">
+            </StaggerItem>
+            <StaggerItem className="proof-wide">
               <p>
                 “Balances are never stored. They are computed from the ledger
                 itself — so there is no number that can quietly drift.”
               </p>
               <span className="metric-foot">How Aura Bank balances work</span>
-            </article>
-            <article className="metric-tile pink">
+            </StaggerItem>
+            <StaggerItem className="metric-tile pink">
               <div>
                 <div className="metric">₹ INR</div>
                 <p className="metric-desc">native Indian formatting on every amount</p>
               </div>
               <span className="metric-foot">en-IN formatting</span>
-            </article>
-            <article className="metric-tile violet">
+            </StaggerItem>
+            <StaggerItem className="metric-tile violet">
               <div>
                 <div className="metric">3 days</div>
                 <p className="metric-desc">JWT lifetime, blacklisted instantly on logout</p>
               </div>
               <span className="metric-foot">Session security</span>
-            </article>
-            <article className="proof-wide">
+            </StaggerItem>
+            <StaggerItem className="proof-wide">
               <p>
                 Transfers run inside MongoDB sessions: if the debit, the credit
                 or the transaction record fails, everything rolls back.
               </p>
               <span className="metric-foot">ACID transactions</span>
-            </article>
-            <article className="metric-tile mint">
+            </StaggerItem>
+            <StaggerItem className="metric-tile mint">
               <div>
                 <div className="metric">8</div>
                 <p className="metric-desc">backend endpoints, each mapped to a real screen</p>
               </div>
               <span className="metric-foot">One-to-one API mapping</span>
-            </article>
-            <article className="metric-tile lemon">
+            </StaggerItem>
+            <StaggerItem className="metric-tile lemon">
               <div>
                 <div className="metric">100%</div>
                 <p className="metric-desc">of ledger entries are immutable once written</p>
               </div>
               <span className="metric-foot">Tamper-proof books</span>
-            </article>
-            <article className="proof-wide">
+            </StaggerItem>
+            <StaggerItem className="proof-wide">
               <p>
                 Welcome and transaction emails land in your inbox, so account
                 activity is visible even when the dashboard is closed.
               </p>
               <span className="metric-foot">Email notifications</span>
-            </article>
-          </div>
+            </StaggerItem>
+          </Stagger>
         </div>
       </section>
 
       {/* ── Dark product theater ────────────────────────────────────── */}
       <section className="chapter dark" id="theater" aria-labelledby="theater-heading">
         <div className="wide">
-          <div className="chapter-head">
+          <Reveal><div className="chapter-head">
             <span className="eyebrow">The transfer, up close</span>
             <h2 className="chapter-title" id="theater-heading">
               Review it. Send it. <em>Prove</em> it.
@@ -347,8 +357,8 @@ export default async function LandingPage() {
             <Link href={loggedIn ? "/transfer" : "/register"} className="btn btn-light">
               {loggedIn ? "Make a transfer" : "Try it with an account"} <ArrowRight size={15} />
             </Link>
-          </div>
-          <div className="theater">
+          </div></Reveal>
+          <Reveal><div className="theater">
             <div className="product-frame">
               <div className="product-panel">
                 <div className="product-topbar">
@@ -381,21 +391,21 @@ export default async function LandingPage() {
                 <span>Transaction notification delivered to your inbox</span>
               </div>
             </div>
-          </div>
+          </div></Reveal>
         </div>
       </section>
 
       {/* ── Layered capability deck ─────────────────────────────────── */}
       <section className="chapter" id="capabilities" aria-labelledby="cap-heading">
         <div className="wide">
-          <div className="chapter-head">
+          <Reveal><div className="chapter-head">
             <span className="eyebrow">Capabilities</span>
             <h2 className="chapter-title" id="cap-heading">
               Serious mechanics, <em>human</em> surface.
             </h2>
             <p>Four systems working together so your money is always explainable.</p>
-          </div>
-          <div className="deck-wrap">
+          </div></Reveal>
+          <Reveal><div className="deck-wrap">
             <div className="deck-atmosphere" aria-hidden="true" />
             <div className="deck">
               <div className="deck-strip s1"><span className="diamond" style={{ background: "var(--color-pink)" }} /> System initial funds</div>
@@ -423,7 +433,7 @@ export default async function LandingPage() {
                       <strong style={{ fontWeight: 500 }}>{value}</strong>
                     </div>
                   ))}
-                  <div className="ui-row" style={{ background: "var(--color-ink)", color: "#fff", borderColor: "transparent" }}>
+                  <div className="ui-row" style={{ background: "var(--btn-bg)", color: "var(--btn-fg)", borderColor: "transparent" }}>
                     <span style={{ display: "inline-flex", gap: 9, alignItems: "center" }}>
                       <Sparkles size={16} /> Plus: double-entry ledger, ACID transfers,
                       email notifications and role-gated initial funds.
@@ -432,14 +442,14 @@ export default async function LandingPage() {
                 </div>
               </div>
             </div>
-          </div>
+          </div></Reveal>
         </div>
       </section>
 
       {/* ── FAQ ─────────────────────────────────────────────────────── */}
       <section className="chapter porcelain" id="faq" aria-labelledby="faq-heading">
         <div className="wide">
-          <div className="faq">
+          <Reveal><div className="faq">
             <div>
               <span className="eyebrow">Questions</span>
               <h2 className="chapter-title" id="faq-heading" style={{ marginTop: 14 }}>
@@ -472,17 +482,17 @@ export default async function LandingPage() {
                 </details>
               ))}
             </div>
-          </div>
+          </div></Reveal>
         </div>
       </section>
 
       {/* ── Glowing closing + directory ─────────────────────────────── */}
       <section className="closing on-dark" aria-labelledby="closing-heading">
         <div className="wide">
-          <h2 className="closing-statement" id="closing-heading">
+          <Reveal><h2 className="closing-statement" id="closing-heading">
             Your money, perfectly{" "}
             <span className="glow-word" data-text="ledgered">ledgered</span>
-          </h2>
+          </h2></Reveal>
           <EmailForm dark loggedIn={loggedIn} />
           <TrustRow />
 

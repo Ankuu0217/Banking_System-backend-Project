@@ -8,6 +8,7 @@ import { ApiError, api } from "@/lib/api";
 import { formatINR, isAccountId, shortId } from "@/lib/format";
 import { addReceipt } from "@/lib/receipts";
 import type { BankTransaction } from "@/lib/types";
+import { FadeRise } from "@/components/motion";
 
 export default function SystemPage() {
   const toast = useToast();
@@ -66,7 +67,7 @@ export default function SystemPage() {
   }
 
   return (
-    <div className="fade-up" style={{ maxWidth: 680, margin: "0 auto" }}>
+    <div style={{ maxWidth: 680, margin: "0 auto" }}>
       <div className="page-head">
         <span className="eyebrow">System</span>
         <h1>Initial funds</h1>
@@ -100,6 +101,7 @@ export default function SystemPage() {
       ) : null}
 
       {resultTx ? (
+        <FadeRise>
         <section className="card" aria-live="polite" style={{ textAlign: "center", padding: "2rem 1.6rem", marginBottom: "1rem" }}>
           <div className="success-orb"><CheckCircle2 size={32} /></div>
           <h2 style={{ margin: "1rem 0 0.3rem", fontSize: "1.4rem" }}>
@@ -115,6 +117,7 @@ export default function SystemPage() {
             <div className="review-row"><dt>System account debited</dt><dd className="mono">{shortId(resultTx.fromAccount)}</dd></div>
           </dl>
         </section>
+        </FadeRise>
       ) : null}
 
       <form className="card" onSubmit={onSubmit} noValidate>

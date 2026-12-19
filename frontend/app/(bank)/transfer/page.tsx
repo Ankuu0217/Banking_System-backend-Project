@@ -5,7 +5,9 @@ import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import {
   ArrowLeft,
   ArrowRight,
-  CheckCircle2,
+  ArrowUpRight,
+  ArrowDownLeft,
+  Check,
   KeyRound,
   Plus,
   RefreshCw,
@@ -19,6 +21,8 @@ import { formatINR, isAccountId, shortId } from "@/lib/format";
 import { addReceipt } from "@/lib/receipts";
 import type { BankTransaction } from "@/lib/types";
 import { useAccounts } from "@/lib/useAccounts";
+import { AnimatePresence, motion } from "motion/react";
+import { EASE, SPRING } from "@/components/motion";
 
 type Step = "form" | "review" | "pending" | "done";
 
@@ -164,7 +168,7 @@ export default function TransferPage() {
 
   if (loading) {
     return (
-      <div className="fade-up">
+      <div>
         <div className="page-head">
           <span className="eyebrow">Transfer</span>
           <h1>Send money</h1>
@@ -175,7 +179,7 @@ export default function TransferPage() {
   }
 
   return (
-    <div className="fade-up" style={{ maxWidth: 680, margin: "0 auto" }}>
+    <div style={{ maxWidth: 680, margin: "0 auto" }}>
       <div className="page-head">
         <span className="eyebrow">Transfer</span>
         <h1>Send money</h1>
@@ -191,6 +195,14 @@ export default function TransferPage() {
         <RouteMissingNote endpoint="GET /api/account/balance/:accountId" />
       ) : null}
 
+      <AnimatePresence mode="wait" initial={false}>
+      <motion.div
+        key={accounts.length === 0 ? "empty" : step}
+        initial={{ opacity: 0, x: step === "form" ? -26 : 26 }}
+        animate={{ opacity: 1, x: 0 }}
+        exit={{ opacity: 0, x: step === "form" ? 26 : -26 }}
+        transition={{ duration: 0.38, ease: EASE }}
+      >
       {accounts.length === 0 ? (
         <div className="empty">
           <Wallet size={30} color="var(--color-ink)" aria-hidden="true" />
@@ -206,7 +218,34 @@ export default function TransferPage() {
         </div>
       ) : step === "done" && resultTx ? (
         <section className="card" aria-live="polite" style={{ textAlign: "center", padding: "2.2rem 1.6rem" }}>
-          <div className="success-orb"><CheckCircle2 size={34} /></div>
+          <div className="success-ring">
+            {[0, 1].map((i) => (
+              <motion.span
+                key={i}
+                aria-hidden="true"
+                initial={{ scale: 0.55, opacity: 0.55 }}
+                animate={{ scale: 1.9 + i * 0.55, opacity: 0 }}
+                transition={{ duration: 0.9, delay: 0.15 + i * 0.18, ease: EASE }}
+                style={{ position: "absolute", width: 68, height: 68, borderRadius: "50%", border: "2px solid var(--color-mint)" }}
+              />
+            ))}
+            <motion.div
+              className="success-orb"
+              initial={{ scale: 0.6, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              transition={SPRING}
+            >
+              <svg width="34" height="34" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <motion.path
+                  d="M4 12.5 L9.5 18 L20 6.5"
+                  stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round"
+                  initial={{ pathLength: 0 }}
+                  animate={{ pathLength: 1 }}
+                  transition={{ duration: 0.55, delay: 0.18, ease: EASE }}
+                />
+              </svg>
+            </motion.div>
+          </div>
           <h2 style={{ margin: "1.1rem 0 0.3rem", fontSize: "1.5rem", letterSpacing: "-0.01em" }}>
             {formatINR(resultTx.amount)} sent
           </h2>
@@ -241,6 +280,24 @@ export default function TransferPage() {
             <div className="progress-fill progress-indeterminate" />
           </div>
           <p className="small faint" style={{ marginTop: "0.7rem" }}>{elapsed}s elapsed</p>
+          <div className="ledger-steps" aria-hidden="true">
+            {[
+              { label: `DEBIT ${Number.isNaN(amount) ? "" : formatINR(amount)} from your account`, bg: "var(--color-pink)", Icon: ArrowUpRight },
+              { label: `CREDIT ${Number.isNaN(amount) ? "" : formatINR(amount)} to destination`, bg: "var(--color-mint)", Icon: ArrowDownLeft },
+              { label: "Commit both entries atomically", bg: "var(--color-violet)", Icon: Check },
+            ].map(({ label, bg, Icon }, i) => (
+              <motion.div
+                key={label}
+                className="ledger-step"
+                initial={{ opacity: 0, y: 14 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.25 + i * 0.45, duration: 0.45, ease: EASE }}
+              >
+                <span className="step-dot" style={{ background: bg }}><Icon size={15} /></span>
+                {label}
+              </motion.div>
+            ))}
+          </div>
         </section>
       ) : step === "review" ? (
         <section className="card">
@@ -309,7 +366,31 @@ export default function TransferPage() {
           </div>
         </section>
       ) : (
-        <form className="card" onSubmit={onReview} noValidate>
+        <form
+          className={`card${Object.keys(fieldErrors).length ? " shake" : ""}`}
+          key={JSON.stringify(fieldErrors)}
+          onSubmit={onReview}
+          noValidate
+        >
+          <div className="flow-visual" aria-hidden="true">
+            <div className="flow-node">
+              <span>From</span>
+              <strong className="mono">{fromAccount ? shortId(fromAccount) : "Your account"}</strong>
+            </div>
+            <div className="flow-line">
+              <span className="track" />
+              <motion.span
+                className="flow-dot"
+                animate={{ left: ["4%", "96%"] }}
+                transition={{ duration: 2.2, repeat: Infinity, repeatType: "reverse", ease: "easeInOut" }}
+              />
+            </div>
+            <ArrowRight size={17} />
+            <div className="flow-node" style={{ textAlign: "right" }}>
+              <span>To</span>
+              <strong className="mono">{isAccountId(toAccount) ? shortId(toAccount.trim()) : "Destination"}</strong>
+            </div>
+          </div>
           <div className="field">
             <label htmlFor="fromAccount">From — your account</label>
             <select
@@ -404,7 +485,15 @@ export default function TransferPage() {
                 aria-label="Regenerate idempotency key"
                 title="Regenerate idempotency key"
               >
-                <RefreshCw size={15} />
+                <motion.span
+                  key={idempotencyKey}
+                  initial={{ rotate: -180, opacity: 0.4 }}
+                  animate={{ rotate: 0, opacity: 1 }}
+                  transition={{ duration: 0.45, ease: EASE }}
+                  style={{ display: "inline-flex" }}
+                >
+                  <RefreshCw size={15} />
+                </motion.span>
               </button>
             </div>
             {fieldErrors.idempotencyKey ? <span className="error-text">{fieldErrors.idempotencyKey}</span> : null}
@@ -419,6 +508,8 @@ export default function TransferPage() {
           </button>
         </form>
       )}
+      </motion.div>
+      </AnimatePresence>
     </div>
   );
 }

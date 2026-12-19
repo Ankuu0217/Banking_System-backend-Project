@@ -10,6 +10,8 @@ import { formatINR } from "@/lib/format";
 import { listReceipts } from "@/lib/receipts";
 import type { LocalReceipt } from "@/lib/types";
 import { useAccounts } from "@/lib/useAccounts";
+import { AnimatePresence, motion } from "motion/react";
+import { BalanceMorph, CountUpINR, FadeRise, Stagger, StaggerItem } from "@/components/motion";
 
 export default function DashboardPage() {
   const toast = useToast();
@@ -45,7 +47,7 @@ export default function DashboardPage() {
   }
 
   return (
-    <div className="fade-up">
+    <div>
       <div className="page-head">
         <span className="eyebrow">Dashboard</span>
         <h1>Your money, perfectly <em>ledgered</em></h1>
@@ -59,6 +61,7 @@ export default function DashboardPage() {
         <RouteMissingNote endpoint="GET /api/account/balance/:accountId" />
       ) : null}
 
+      <FadeRise delay={0.05}>
       <section className="balance-hero" aria-label="Total balance">
         <div className="row-between">
           <span className="eyebrow">
@@ -69,7 +72,7 @@ export default function DashboardPage() {
               {showTotal ? <EyeOff size={15} /> : <Eye size={15} />}
             </button>
             <button type="button" className="icon-btn" onClick={() => void refresh()} aria-label="Refresh accounts and balances">
-              <RefreshCw size={15} />
+              <RefreshCw size={15} className={loading || balanceLoading ? "spin-icon" : undefined} />
             </button>
           </span>
         </div>
@@ -80,10 +83,10 @@ export default function DashboardPage() {
             "—"
           ) : knownBalances.length === 0 ? (
             <span style={{ fontSize: "1.4rem", fontWeight: 400 }}>Unavailable</span>
-          ) : showTotal ? (
-            formatINR(total)
           ) : (
-            "₹ ••••••••"
+            <BalanceMorph visible={showTotal}>
+              <CountUpINR value={total} />
+            </BalanceMorph>
           )}
         </div>
         <p className="small dim" style={{ margin: 0 }}>
@@ -94,24 +97,31 @@ export default function DashboardPage() {
               : `Partial total — balance known for ${knownBalances.length} of ${accounts.length} accounts`}
         </p>
       </section>
+      </FadeRise>
 
-      <div className="grid-3" style={{ margin: "1rem 0" }}>
-        <Link href="/transfer" className="card card-hover quick-action">
+      <Stagger className="grid-3" delay={0.14} style={{ margin: "1rem 0" }}>
+        <StaggerItem>
+        <Link href="/transfer" className="card card-hover quick-action" style={{ height: "100%" }}>
           <span className="feature-icon"><ArrowLeftRight size={19} /></span>
           <strong>Transfer money</strong>
           <span>Idempotent, ACID-safe transfer to any account ID.</span>
         </Link>
-        <button type="button" className="card card-hover quick-action" onClick={onCreate} disabled={creating} style={{ textAlign: "left", color: "inherit" }}>
+        </StaggerItem>
+        <StaggerItem>
+        <button type="button" className="card card-hover quick-action" onClick={onCreate} disabled={creating} style={{ textAlign: "left", color: "inherit", width: "100%", height: "100%" }}>
           <span className="feature-icon"><Plus size={19} /></span>
           <strong>{creating ? "Opening account…" : "Open new account"}</strong>
           <span>Instant ACTIVE INR account, ready to receive funds.</span>
         </button>
-        <Link href="/system" className="card card-hover quick-action">
+        </StaggerItem>
+        <StaggerItem>
+        <Link href="/system" className="card card-hover quick-action" style={{ height: "100%" }}>
           <span className="feature-icon"><ShieldPlus size={19} /></span>
           <strong>System initial funds</strong>
           <span>Seed an account — system-user accounts only.</span>
         </Link>
-      </div>
+        </StaggerItem>
+      </Stagger>
 
       <div className="row-between" style={{ margin: "1.6rem 0 0.9rem" }}>
         <h2 style={{ margin: 0, fontSize: "1.2rem", letterSpacing: "-0.01em" }}>Your accounts</h2>
@@ -131,7 +141,8 @@ export default function DashboardPage() {
           </button>
         </div>
       ) : (
-        <div className="grid-2">
+        <motion.div layout className="grid-2">
+          <AnimatePresence>
           {accounts.map((account) => (
             <AccountCard
               key={account._id}
@@ -141,7 +152,8 @@ export default function DashboardPage() {
               onRefreshBalance={() => void refreshBalances([account])}
             />
           ))}
-        </div>
+          </AnimatePresence>
+        </motion.div>
       )}
 
       <div className="row-between" style={{ margin: "2rem 0 0.9rem" }}>
@@ -164,7 +176,11 @@ export default function DashboardPage() {
             <span className="badge badge-local">Device-local</span>{" "}
             Receipts from this browser only — the backend has no history endpoint yet.
           </p>
-          {receipts.map((r) => <ReceiptRow key={r.id} receipt={r} />)}
+          <Stagger className="stack" delay={0.05}>
+            {receipts.map((r) => (
+              <StaggerItem key={r.id}><ReceiptRow receipt={r} /></StaggerItem>
+            ))}
+          </Stagger>
         </div>
       )}
     </div>
