@@ -1,4 +1,5 @@
 const accountModel = require("../model/account.model")
+const mongoose = require("mongoose")
 
 
 async function createAccount(req, res) {
@@ -34,6 +35,13 @@ async function getAccount(req, res) {
 
 async function getBalance(req, res) {
     const { accountId } = req.params
+
+    if (!mongoose.Types.ObjectId.isValid(accountId)) {
+        return res.status(400).json({
+            success: false,
+            message: "Invalid Account"
+        })
+    }
 
     const account = await accountModel.findOne({
         _id: accountId,
